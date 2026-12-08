@@ -5,7 +5,7 @@ import org.iesalandalus.programacion.utilidades.Entrada;
 
 public class GeneraAleatorios {
     public static void main(String[] args) {
-        // Siempre es lo mismo try/catch y la diireccion de ProcessBuilder con la ruta
+        // Siempre es lo mismo try/catch y la dirección de ProcessBuilder con la ruta
         try {
             ProcessBuilder pb = new ProcessBuilder(
                     "java", "-cp",
@@ -26,7 +26,7 @@ public class GeneraAleatorios {
 
                 if (texto.equalsIgnoreCase("fin")) { // si pone fin, paramos
                     escribirAlHijo.close();
-                    proceso.destroy();
+                    proceso.waitFor();
                     break;
                 }
 
@@ -36,13 +36,31 @@ public class GeneraAleatorios {
                 escribirAlHijo.flush(); // EL flush MUY IMPORTANTE
 
                 String respuesta = leerDelHijo.readLine();
-                System.out.println(respuesta);
+                if (respuesta == null) {
+                    System.out.println("Cierre inesperado del proceso hijo; fin del intercambio");
+                    break;
+                }
+
+                try {
+                    int valor = Integer.parseInt(respuesta.trim());
+                    if (valor < 0 || valor > 10) {
+                        System.out.println("Respuesta fuera del rango 0-10: " + respuesta);
+                        continue;
+                    }
+                    System.out.println(valor);
+                } catch (NumberFormatException e) {
+                    System.out.println("Respuesta no numérica del hijo: " + respuesta);
+                }
             }
 
             leerDelHijo.close();
 
         } catch (IOException e) {
-            System.out.println("Error... " + e.getMessage());
+            System.err.println("Error de E/S con el proceso hijo: " + e.getMessage());
+            e.printStackTrace();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            System.err.println("Se interrumpió la espera del proceso hijo");
         }
     }
 }

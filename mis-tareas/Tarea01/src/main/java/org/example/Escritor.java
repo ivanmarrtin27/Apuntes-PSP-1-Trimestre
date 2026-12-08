@@ -2,7 +2,7 @@ package org.example;
 
 import java.io.*;
 
-// Proceso hijo recibe un numero y muestra los 10 siguientes 
+// Proceso hijo recibe un número y muestra los 10 siguientes
 public class Escritor {
     public static void main(String[] args) {
         try {
@@ -14,8 +14,11 @@ public class Escritor {
                 System.out.println(numero + i);
             }
 
+        } catch (NumberFormatException e) {
+            System.err.println("Error al leer: el valor recibido no es un número válido");
         } catch (IOException e) {
-            System.out.println("Error: " + e.getMessage());
+            System.err.println("Error al leer la entrada del padre: " + e.getMessage());
+            e.printStackTrace();
         }
     }
 }

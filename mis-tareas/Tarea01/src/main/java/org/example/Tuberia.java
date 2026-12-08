@@ -8,12 +8,17 @@ public class Tuberia {
 
     public static void main(String[] args) {
         try {
-            // Primer hijo: "DIR"
-            Process proceso1 = new ProcessBuilder("CMD", "/C", "DIR").start();
-            // Segundo hijo: "FINDSTR" y busca "gradle"
-            Process proceso2 = new ProcessBuilder("CMD", "/C", "FINDSTR", "/I", "gradle").start();
+            ProcessBuilder pb1 = new ProcessBuilder("CMD", "/C", "DIR");
+            pb1.redirectError(ProcessBuilder.Redirect.INHERIT);
 
-            // Tubería salida del proceso 1 hacemos un buffer reader para el proceso 2
+            ProcessBuilder pb2 = new ProcessBuilder("CMD", "/C", "FINDSTR", "/I", "gradle");
+            pb2.redirectError(ProcessBuilder.Redirect.INHERIT);
+            pb2.redirectOutput(ProcessBuilder.Redirect.INHERIT);
+
+            Process proceso1 = pb1.start();
+            Process proceso2 = pb2.start();
+
+            // Tubería: salida del proceso 1 → entrada del proceso 2
             BufferedReader lectorProceso1 = new BufferedReader(
                     new InputStreamReader(proceso1.getInputStream()));
             PrintWriter escritorProceso2 = new PrintWriter(
@@ -25,14 +30,9 @@ public class Tuberia {
             }
             lectorProceso1.close();
             escritorProceso2.close();
-
-            // Mostrar en pantalla la salida del segundo
-            BufferedReader lectorProceso2 = new BufferedReader(
-                    new InputStreamReader(proceso2.getInputStream()));
-            while ((linea = lectorProceso2.readLine()) != null) {
-                System.out.println(linea);
+            if (escritorProceso2.checkError()) {
+                throw new IOException("Fallo al escribir en la tubería hacia FINDSTR");
             }
-            lectorProceso2.close();
 
             // Esperar fin y mostramos el mensaje de que ha terminado
             proceso1.waitFor();
@@ -40,9 +40,11 @@ public class Tuberia {
             System.out.println("Fin de ejecución");
 
         } catch (IOException e) {
-            System.out.println("No se pudo iniciar el proceso: " + e.getMessage());
+            System.err.println("No se pudo iniciar o comunicar con los procesos: " + e.getMessage());
+            e.printStackTrace();
         } catch (InterruptedException e) {
-            System.out.println("Error...");
+            Thread.currentThread().interrupt();
+            System.err.println("Se interrumpió la espera de los procesos");
         }
     }
 }

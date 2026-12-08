@@ -3,7 +3,7 @@ package org.example.Visualizador;
 public class Visualizador {
     public static void main(String[] args) {
 
-        // COmprobamos si no hay cadena o viene vacía
+        // Comprobamos si no hay cadena o viene vacía
         if (args.length < 1 || args[0].isEmpty()) {
             System.out.println("Cadena introducida vacía");
             System.exit(1);
@@ -14,7 +14,16 @@ public class Visualizador {
 
         // si nos pasan el segundo argumento, lo usamos
         if (args.length >= 2) {
-            veces = Integer.parseInt(args[1]);
+            try {
+                veces = Integer.parseInt(args[1]);
+            } catch (NumberFormatException e) {
+                System.out.println("El número de repeticiones no es un entero válido: " + args[1]);
+                System.exit(1);
+            }
+            if (veces < 0) {
+                System.out.println("El número de repeticiones no puede ser negativo: " + veces);
+                System.exit(1);
+            }
         }
 
         // hacemos un bucle for que lo imprima
